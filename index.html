@@ -2,219 +2,408 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PROJECT: MODERN WARFARE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE HOLLOW SIGNAL</title>
 
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #101418;
-      font-family: Arial, sans-serif;
-      color: white;
-    }
-    #menu {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(#101820dd, #080b10ee);
-      text-align: center;
-    }
-    h1 {
-      font-size: clamp(32px, 7vw, 68px);
-      letter-spacing: 4px;
-      margin-bottom: 8px;
-    }
-    #menu p { color: #aab5bd; }
-    button {
-      margin-top: 24px;
-      padding: 16px 38px;
-      border: 1px solid #b5c5c9;
-      background: #263c40;
-      color: white;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:hover { background: #36575b; }
-    #hud {
-      display: none;
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 2;
-      background: #101820bb;
-      padding: 12px 16px;
-      font-size: 14px;
-    }
-    #crosshair {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 8px;
-      height: 8px;
-      border: 1px solid white;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 2;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#090d10;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:10;background:linear-gradient(135deg,#080c10ee,#172126ee);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+h1{font-size:clamp(32px,7vw,68px);letter-spacing:5px;margin:0}
+.subtitle{color:#91a0a5;letter-spacing:4px;margin:14px}
+button,select{background:#26383b;color:white;border:1px solid #647579;padding:12px 18px;font-size:15px;cursor:pointer}
+button:hover{background:#3a5356}
+#start{margin-top:25px;font-weight:bold;padding:16px 35px}
+#settings{margin-top:15px}
+#hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:3}
+#top{position:absolute;top:16px;left:16px;background:#080d10bb;padding:12px}
+#ammo{position:absolute;bottom:24px;right:25px;text-align:right;background:#080d10bb;padding:12px 18px;font-size:22px}
+#weaponName{font-size:12px;color:#a8b5b8}
+#crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%)}
+#message{position:absolute;top:18%;left:50%;transform:translateX(-50%);color:#dce7e8;text-shadow:0 2px 5px black}
+#mobile{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
+#stick{position:absolute;bottom:35px;left:25px;width:125px;height:125px;border:2px solid #ffffff66;border-radius:50%;pointer-events:auto;background:#ffffff12}
+#nub{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce8e877;left:36px;top:36px}
+.action{position:absolute;right:22px;width:65px;height:65px;border-radius:50%;pointer-events:auto;background:#192b30bb;border:1px solid #aabbbc}
+#fire{bottom:45px}
+#reload{bottom:125px}
+#aim{bottom:205px}
+#switch{bottom:285px}
+#mobileHint{position:absolute;right:20px;bottom:370px;font-size:11px;color:#c3d0d0}
+@media(pointer:coarse){#mobile{display:block}}
+</style>
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-    }
-  }
-  </script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 </head>
 
 <body>
-  <div id="menu">
-    <h1>PROJECT: MODERN WARFARE</h1>
-    <p>INITIAL DEVELOPMENT BUILD</p>
-    <p>3D TRAINING ENVIRONMENT</p>
-    <button id="start">ENTER TRAINING RANGE</button>
-    <p>WASD: Move | Mouse: Look around | ESC: Release mouse</p>
+<div id="menu">
+  <h1>THE HOLLOW SIGNAL</h1>
+  <div class="subtitle">AN EXPERIMENT IN FEAR</div>
+  <p>DEVELOPMENT BUILD — MILESTONE 1</p>
+  <button id="start">ENTER TRAINING AREA</button>
+  <div id="settings">
+    <label for="quality">GRAPHICS: </label>
+    <select id="quality">
+      <option value="auto">Automatic</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
   </div>
+  <p>WASD: MOVE · MOUSE: LOOK · CLICK: FIRE · R: RELOAD</p>
+</div>
 
-  <div id="hud">TRAINING RANGE — DEVELOPMENT BUILD</div>
+<div id="hud">
+  <div id="top">HEALTH: 100<br><span id="status">TRAINING AREA</span></div>
   <div id="crosshair"></div>
+  <div id="message"></div>
+  <div id="ammo"><div id="weaponName">SERVICE PISTOL</div><span id="mag">12</span> / <span id="reserve">48</span></div>
+</div>
 
-  <script type="module">
-    import * as THREE from "three";
+<div id="mobile">
+  <div id="stick"><div id="nub"></div></div>
+  <button class="action" id="fire">FIRE</button>
+  <button class="action" id="reload">R</button>
+  <button class="action" id="aim">AIM</button>
+  <button class="action" id="switch">SWAP</button>
+  <div id="mobileHint">Drag right side to look</div>
+</div>
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x89979d);
-    scene.fog = new THREE.Fog(0x89979d, 35, 150);
+<script type="module">
+import * as THREE from "three";
 
-    const camera = new THREE.PerspectiveCamera(
-      75, window.innerWidth / window.innerHeight, 0.1, 300
-    );
-    camera.position.set(0, 2, 8);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x657277);
+scene.fog = new THREE.Fog(0x657277,35,110);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.shadowMap.enabled = true;
-    document.body.appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
+camera.position.set(0,1.7,7);
+camera.rotation.order="YXZ";
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x46504b, 2));
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
 
-    const sunlight = new THREE.DirectionalLight(0xffffff, 2);
-    sunlight.position.set(20, 35, 15);
-    sunlight.castShadow = true;
-    scene.add(sunlight);
+const hemi=new THREE.HemisphereLight(0xdce6e8,0x303536,1.7);
+scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xe0e5df,2);
+sun.position.set(-12,20,10);
+sun.castShadow=true;
+scene.add(sun);
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: 0x555c55 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+// Environment
+const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(120,120),
+  new THREE.MeshStandardMaterial({color:0x414b49,roughness:.95})
+);
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
 
-    function createBuilding(x, z, width, height, depth, color) {
-      const building = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({ color })
-      );
-      building.position.set(x, height / 2, z);
-      building.castShadow = true;
-      building.receiveShadow = true;
-      scene.add(building);
-    }
+const wallMat=new THREE.MeshStandardMaterial({color:0x515b5b,roughness:.9});
+function box(x,y,z,w,h,d,mat=wallMat){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  scene.add(m);
+  return m;
+}
 
-    // Training environment structures
-    createBuilding(-12, -15, 9, 8, 9, 0x626b6c);
-    createBuilding(12, -20, 12, 11, 10, 0x555e60);
-    createBuilding(-22, 4, 7, 6, 12, 0x74716a);
-    createBuilding(22, 8, 10, 9, 8, 0x555d60);
+// Facility structures
+box(0,3,-25,55,6,1);
+box(-27,3,0,1,6,50);
+box(27,3,0,1,6,50);
+box(0,3,25,55,6,1);
 
-    // Training obstacles
-    for (let i = 0; i < 8; i++) {
-      const obstacle = new THREE.Mesh(
-        new THREE.BoxGeometry(2.5, 1.5, 2.5),
-        new THREE.MeshStandardMaterial({ color: 0x777b70 })
-      );
-      obstacle.position.set((i % 4) * 7 - 10, 0.75, -5 - Math.floor(i / 4) * 8);
-      obstacle.castShadow = true;
-      scene.add(obstacle);
-    }
+for(let i=0;i<5;i++){
+  box(-18+i*9,1.5,-12,2,3,2,
+    new THREE.MeshStandardMaterial({color:0x626b68}));
+}
 
-    let yaw = 0;
-    let pitch = 0;
-    const keys = {};
+// Lights
+for(let i=0;i<4;i++){
+  const light=new THREE.PointLight(0xb6d2d2,20,18);
+  light.position.set(-12+i*8,4,-17);
+  scene.add(light);
+}
 
-    document.addEventListener("keydown", e => keys[e.code] = true);
-    document.addEventListener("keyup", e => keys[e.code] = false);
+// Target objects
+const targets=[];
+const targetMat=new THREE.MeshStandardMaterial({
+  color:0x777d76,roughness:.75
+});
+for(let i=0;i<5;i++){
+  const t=new THREE.Mesh(new THREE.BoxGeometry(1.2,2,1),targetMat.clone());
+  t.position.set(-10+i*5,1,-18);
+  t.castShadow=true;
+  scene.add(t);
+  targets.push(t);
+}
 
-    document.addEventListener("mousemove", e => {
-      if (document.pointerLockElement !== document.body) return;
-      yaw -= e.movementX * 0.002;
-      pitch -= e.movementY * 0.002;
-      pitch = Math.max(-1.4, Math.min(1.4, pitch));
-    });
+// First-person weapon model
+const gun=new THREE.Group();
+const metal=new THREE.MeshStandardMaterial({
+  color:0x343a3d,metalness:.8,roughness:.3
+});
+const gripMat=new THREE.MeshStandardMaterial({
+  color:0x242a2b,roughness:.9
+});
+function gunPart(w,h,d,x,y,z,mat){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);
+  gun.add(m);
+}
+gunPart(.16,.19,.65,0,0,0,metal);
+gunPart(.13,.11,.38,0,.105,-.03,metal);
+gunPart(.12,.29,.18,0,-.18,.15,gripMat);
+gunPart(.055,.045,.25,0,.04,-.38,metal);
+gun.position.set(.3,-.27,-.55);
+camera.add(gun);
+scene.add(camera);
 
-    document.getElementById("start").addEventListener("click", () => {
-      document.getElementById("menu").style.display = "none";
-      document.getElementById("hud").style.display = "block";
-      document.getElementById("crosshair").style.display = "block";
-      document.body.requestPointerLock?.();
-    });
+// Flashlight
+const flashlight=new THREE.SpotLight(0xdce8e7,45,30,.45,.5,1);
+camera.add(flashlight);
+flashlight.position.set(0,-.05,-.2);
+flashlight.target.position.set(0,0,-10);
+camera.add(flashlight.target);
 
-    document.addEventListener("pointerlockchange", () => {
-      if (document.pointerLockElement !== document.body) {
-        document.getElementById("menu").style.display = "flex";
-      }
-    });
+let ammo=12,reserve=48;
+let yaw=0,pitch=0;
+let started=false,aiming=false;
+let weapon=0;
+let quality="auto";
+const keys={};
+const raycaster=new THREE.Raycaster();
+const clock=new THREE.Clock();
 
-    const clock = new THREE.Clock();
+function updateHUD(){
+  document.getElementById("mag").textContent=ammo;
+  document.getElementById("reserve").textContent=reserve;
+}
+function message(txt){
+  const el=document.getElementById("message");
+  el.textContent=txt;
+  clearTimeout(message.timer);
+  message.timer=setTimeout(()=>el.textContent="",1800);
+}
 
-    function animate() {
-      requestAnimationFrame(animate);
+// Graphics settings
+function applyQuality(){
+  quality=document.getElementById("quality").value;
+  let ratio=Math.min(devicePixelRatio,1.5);
+  if(quality==="auto") ratio=Math.min(devicePixelRatio,innerWidth<700?1:1.5);
+  if(quality==="low") ratio=1;
+  if(quality==="medium") ratio=Math.min(devicePixelRatio,1.25);
+  if(quality==="high") ratio=Math.min(devicePixelRatio,2);
+  renderer.setPixelRatio(ratio);
+  renderer.shadowMap.enabled=quality!=="low";
+  renderer.setSize(innerWidth,innerHeight);
+}
+document.getElementById("quality").onchange=applyQuality;
 
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const speed = 9 * delta;
+function startGame(){
+  if(started)return;
+  started=true;
+  document.getElementById("menu").style.display="none";
+  document.getElementById("hud").style.display="block";
+  applyQuality();
+  if(matchMedia("(pointer:fine)").matches){
+    renderer.domElement.requestPointerLock?.();
+  }
+}
+document.getElementById("start").onclick=startGame;
 
-      camera.rotation.order = "YXZ";
-      camera.rotation.y = yaw;
-      camera.rotation.x = pitch;
+document.addEventListener("pointerlockchange",()=>{
+  if(started && !matchMedia("(pointer:coarse)").matches &&
+     document.pointerLockElement!==renderer.domElement){
+    document.getElementById("menu").style.display="flex";
+  }
+});
 
-      const forward = new THREE.Vector3(
-        -Math.sin(yaw), 0, -Math.cos(yaw)
-      );
-      const right = new THREE.Vector3(
-        Math.cos(yaw), 0, -Math.sin(yaw)
-      );
+document.addEventListener("keydown",e=>{
+  keys[e.code]=true;
+  if(e.code==="KeyR")reload();
+  if(e.code==="Digit1")switchWeapon(0);
+  if(e.code==="Digit2")switchWeapon(1);
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
 
-      if (keys["KeyW"]) camera.position.addScaledVector(forward, speed);
-      if (keys["KeyS"]) camera.position.addScaledVector(forward, -speed);
-      if (keys["KeyA"]) camera.position.addScaledVector(right, -speed);
-      if (keys["KeyD"]) camera.position.addScaledVector(right, speed);
+document.addEventListener("mousemove",e=>{
+  if(document.pointerLockElement!==renderer.domElement)return;
+  yaw-=e.movementX*.002;
+  pitch-=e.movementY*.002;
+  pitch=THREE.MathUtils.clamp(pitch,-1.4,1.4);
+});
 
-      camera.position.y = 2;
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -45, 45);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -45, 45);
+// Weapon switching
+function switchWeapon(n){
+  weapon=n;
+  gun.scale.setScalar(n===0?1:1.12);
+  document.getElementById("weaponName").textContent=
+    n===0?"SERVICE PISTOL":"HEAVY SIDEARM";
+  message("WEAPON CHANGED");
+}
+function reload(){
+  if(ammo===12||reserve===0)return;
+  const amount=Math.min(12-ammo,reserve);
+  ammo+=amount;
+  reserve-=amount;
+  updateHUD();
+  message("RELOADED");
+}
 
-      renderer.render(scene, camera);
-    }
+// Basic firing and target detection
+function shoot(){
+  if(!started||ammo<=0){
+    if(ammo<=0)message("OUT OF AMMO");
+    return;
+  }
+  ammo--;
+  updateHUD();
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+  gun.position.z+=.07;
+  gun.position.y-=.025;
 
-    animate();
-  </script>
+  raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  const hits=raycaster.intersectObjects(targets,false);
+  if(hits.length){
+    const target=hits[0].object;
+    target.material.color.set(0x9a5148);
+    message("TARGET HIT");
+  }
+
+  const flash=new THREE.PointLight(0xffd7a1,2,3);
+  flash.position.set(.3,-.2,-.8);
+  camera.add(flash);
+  setTimeout(()=>camera.remove(flash),60);
+}
+document.addEventListener("mousedown",e=>{
+  if(e.button===0&&document.pointerLockElement===renderer.domElement)shoot();
+  if(e.button===2)aiming=true;
+});
+document.addEventListener("mouseup",e=>{
+  if(e.button===2)aiming=false;
+});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+// Mobile controls
+let moveX=0,moveY=0;
+const stick=document.getElementById("stick");
+const nub=document.getElementById("nub");
+let stickPointer=null;
+
+stick.addEventListener("pointerdown",e=>{
+  stickPointer=e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+});
+stick.addEventListener("pointermove",e=>{
+  if(e.pointerId!==stickPointer)return;
+  const r=stick.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2);
+  const dy=e.clientY-(r.top+r.height/2);
+  const len=Math.min(43,Math.hypot(dx,dy));
+  const a=Math.atan2(dy,dx);
+  const x=Math.cos(a)*len,y=Math.sin(a)*len;
+  nub.style.left=(36+x)+"px";
+  nub.style.top=(36+y)+"px";
+  moveX=x/43;
+  moveY=y/43;
+});
+function releaseStick(){
+  stickPointer=null;moveX=0;moveY=0;
+  nub.style.left="36px";nub.style.top="36px";
+}
+stick.addEventListener("pointerup",releaseStick);
+stick.addEventListener("pointercancel",releaseStick);
+
+let lookPointer=null,lastX=0,lastY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+  if(!matchMedia("(pointer:coarse)").matches)return;
+  if(e.clientX<innerWidth*.4)return;
+  lookPointer=e.pointerId;
+  lastX=e.clientX;lastY=e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(e.pointerId!==lookPointer)return;
+  yaw-=(e.clientX-lastX)*.006;
+  pitch-=(e.clientY-lastY)*.006;
+  pitch=THREE.MathUtils.clamp(pitch,-1.4,1.4);
+  lastX=e.clientX;lastY=e.clientY;
+});
+renderer.domElement.addEventListener("pointerup",()=>lookPointer=null);
+renderer.domElement.addEventListener("pointercancel",()=>lookPointer=null);
+
+document.getElementById("fire").onclick=shoot;
+document.getElementById("reload").onclick=reload;
+document.getElementById("aim").onclick=()=>{
+  aiming=!aiming;
+};
+document.getElementById("switch").onclick=()=>{
+  switchWeapon(weapon===0?1:0);
+};
+
+// Movement
+const velocity=new THREE.Vector3();
+const direction=new THREE.Vector3();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+
+  if(started){
+    camera.rotation.y=yaw;
+    camera.rotation.x=pitch;
+
+    direction.set(0,0,0);
+    if(keys.KeyW)direction.z-=1;
+    if(keys.KeyS)direction.z+=1;
+    if(keys.KeyA)direction.x-=1;
+    if(keys.KeyD)direction.x+=1;
+
+    direction.x+=moveX;
+    direction.z+=moveY;
+    if(direction.length()>1)direction.normalize();
+
+    const speed=keys.ShiftLeft?7:4.5;
+    velocity.set(direction.x,0,direction.z);
+    velocity.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+    camera.position.addScaledVector(velocity,speed*dt);
+
+    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);
+    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,23);
+    camera.position.y=1.7;
+
+    const targetFov=aiming?55:75;
+    camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,dt*9);
+    camera.updateProjectionMatrix();
+
+    gun.position.x=THREE.MathUtils.lerp(gun.position.x,aiming?.05:.3,dt*8);
+    gun.position.y=THREE.MathUtils.lerp(gun.position.y,aiming?-.2:-.27,dt*8);
+    gun.position.z=THREE.MathUtils.lerp(gun.position.z,aiming?-.48:-.55,dt*8);
+  }
+
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  applyQuality();
+});
+updateHUD();
+</script>
 </body>
 </html>
-
