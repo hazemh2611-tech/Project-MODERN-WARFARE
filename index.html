@@ -1,1 +1,220 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT: MODERN WARFARE</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #101418;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+    #menu {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(#101820dd, #080b10ee);
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(32px, 7vw, 68px);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+    #menu p { color: #aab5bd; }
+    button {
+      margin-top: 24px;
+      padding: 16px 38px;
+      border: 1px solid #b5c5c9;
+      background: #263c40;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #36575b; }
+    #hud {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 2;
+      background: #101820bb;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    #crosshair {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border: 1px solid white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="menu">
+    <h1>PROJECT: MODERN WARFARE</h1>
+    <p>INITIAL DEVELOPMENT BUILD</p>
+    <p>3D TRAINING ENVIRONMENT</p>
+    <button id="start">ENTER TRAINING RANGE</button>
+    <p>WASD: Move | Mouse: Look around | ESC: Release mouse</p>
+  </div>
+
+  <div id="hud">TRAINING RANGE — DEVELOPMENT BUILD</div>
+  <div id="crosshair"></div>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x89979d);
+    scene.fog = new THREE.Fog(0x89979d, 35, 150);
+
+    const camera = new THREE.PerspectiveCamera(
+      75, window.innerWidth / window.innerHeight, 0.1, 300
+    );
+    camera.position.set(0, 2, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x46504b, 2));
+
+    const sunlight = new THREE.DirectionalLight(0xffffff, 2);
+    sunlight.position.set(20, 35, 15);
+    sunlight.castShadow = true;
+    scene.add(sunlight);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({ color: 0x555c55 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    function createBuilding(x, z, width, height, depth, color) {
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        new THREE.MeshStandardMaterial({ color })
+      );
+      building.position.set(x, height / 2, z);
+      building.castShadow = true;
+      building.receiveShadow = true;
+      scene.add(building);
+    }
+
+    // Training environment structures
+    createBuilding(-12, -15, 9, 8, 9, 0x626b6c);
+    createBuilding(12, -20, 12, 11, 10, 0x555e60);
+    createBuilding(-22, 4, 7, 6, 12, 0x74716a);
+    createBuilding(22, 8, 10, 9, 8, 0x555d60);
+
+    // Training obstacles
+    for (let i = 0; i < 8; i++) {
+      const obstacle = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 1.5, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0x777b70 })
+      );
+      obstacle.position.set((i % 4) * 7 - 10, 0.75, -5 - Math.floor(i / 4) * 8);
+      obstacle.castShadow = true;
+      scene.add(obstacle);
+    }
+
+    let yaw = 0;
+    let pitch = 0;
+    const keys = {};
+
+    document.addEventListener("keydown", e => keys[e.code] = true);
+    document.addEventListener("keyup", e => keys[e.code] = false);
+
+    document.addEventListener("mousemove", e => {
+      if (document.pointerLockElement !== document.body) return;
+      yaw -= e.movementX * 0.002;
+      pitch -= e.movementY * 0.002;
+      pitch = Math.max(-1.4, Math.min(1.4, pitch));
+    });
+
+    document.getElementById("start").addEventListener("click", () => {
+      document.getElementById("menu").style.display = "none";
+      document.getElementById("hud").style.display = "block";
+      document.getElementById("crosshair").style.display = "block";
+      document.body.requestPointerLock?.();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      if (document.pointerLockElement !== document.body) {
+        document.getElementById("menu").style.display = "flex";
+      }
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const speed = 9 * delta;
+
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      const forward = new THREE.Vector3(
+        -Math.sin(yaw), 0, -Math.cos(yaw)
+      );
+      const right = new THREE.Vector3(
+        Math.cos(yaw), 0, -Math.sin(yaw)
+      );
+
+      if (keys["KeyW"]) camera.position.addScaledVector(forward, speed);
+      if (keys["KeyS"]) camera.position.addScaledVector(forward, -speed);
+      if (keys["KeyA"]) camera.position.addScaledVector(right, -speed);
+      if (keys["KeyD"]) camera.position.addScaledVector(right, speed);
+
+      camera.position.y = 2;
+      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -45, 45);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -45, 45);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
+
