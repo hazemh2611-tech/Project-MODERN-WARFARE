@@ -1,1 +1,13 @@
-
+{
+  "name": "project-modern-warfare",
+  "version": "1.0.0",
+  "description": "PROJECT: MODERN WARFARE multiplayer server",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
